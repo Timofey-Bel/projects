@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
@@ -19,13 +19,17 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
             background: #0a0a0a;
             height: 100vh;
+            height: 100dvh; /* Динамическая высота для мобильных */
             overflow: hidden;
             color: #ffffff;
+            position: fixed;
+            width: 100%;
         }
 
         .app-container {
             display: flex;
             height: 100vh;
+            height: 100dvh; /* Динамическая высота для мобильных */
         }
 
         /* Sidebar */
@@ -46,14 +50,14 @@
 
         .sidebar-logo {
             display: flex;
-            align-items: center;
+            align-items: start;
             gap: 12px;
             margin-bottom: 16px;
         }
 
         .sidebar-logo-icon {
             width: 32px;
-            height: 32px;
+            height: 30px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -168,7 +172,10 @@
             flex-direction: column;
             flex: 1;
             height: 100vh;
+            height: 100dvh;
             background: #0a0a0a;
+            position: relative;
+            overflow: hidden; /* Запрещаем скролл контейнера */
         }
 
         .chat-header {
@@ -179,6 +186,9 @@
             align-items: center;
             justify-content: space-between;
             flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            z-index: 20;
         }
 
         .chat-header-left {
@@ -210,6 +220,7 @@
         .chat-messages {
             flex: 1;
             overflow-y: auto;
+            overflow-x: hidden;
             padding: 24px;
             display: flex;
             flex-direction: column;
@@ -217,6 +228,7 @@
             max-width: 900px;
             width: 100%;
             margin: 0 auto;
+            -webkit-overflow-scrolling: touch; /* Плавный скролл на iOS */
         }
 
         .chat-messages::-webkit-scrollbar {
@@ -323,10 +335,14 @@
         }
 
         .chat-input-wrapper {
-            padding: 20px 24px 24px;
+            padding: 16px 24px;
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
             background: #1a1a1a;
             border-top: 1px solid #2a2a2a;
             flex-shrink: 0;
+            position: sticky;
+            bottom: 0;
+            z-index: 20;
         }
 
         .chat-input-container {
@@ -429,11 +445,17 @@
         }
 
         @media (max-width: 768px) {
+            body {
+                position: fixed;
+                overflow: hidden;
+            }
+
             .sidebar {
                 position: fixed;
                 left: 0;
                 top: 0;
                 height: 100vh;
+                height: 100dvh;
                 z-index: 50;
                 transform: translateX(-100%);
             }
@@ -452,11 +474,14 @@
 
             .chat-header {
                 padding: 12px 16px 12px 60px;
+                position: sticky;
+                top: 0;
             }
 
             .chat-messages {
                 padding: 16px;
                 gap: 20px;
+                padding-bottom: 20px;
             }
 
             .message-avatar {
@@ -466,7 +491,14 @@
             }
 
             .chat-input-wrapper {
-                padding: 16px;
+                padding: 12px 16px;
+                padding-bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
+                position: sticky;
+                bottom: 0;
+            }
+
+            .chat-messages {
+                padding-bottom: 20px;
             }
 
             .welcome-message {
@@ -490,7 +522,7 @@
             <div class="sidebar-header">
                 <div class="sidebar-logo">
                     <div class="sidebar-logo-icon">
-                        <img src="{{ asset('vedantolog-icon-white-bg.png') }}" alt="Vedantolog" style="width: 100%; height: 100%; object-fit: contain;">
+                        <img src="{{ asset('vedantolog-dark-Photoroom.png') }}" alt="Vedantolog" style="width: 100%; height: 100%; object-fit: contain;">
                     </div>
                     <div class="sidebar-logo-text">VEDANTOLOG</div>
                 </div>
@@ -521,7 +553,7 @@
             <div class="chat-header">
                 <div class="chat-header-left">
                     <div class="chat-logo">
-                        <img src="{{ asset('vedantolog-icon-white-bg.png') }}" alt="Vedantolog AI" style="width: 100%; height: 100%; object-fit: contain;">
+                        <img src="{{ asset('vedantolog-dark-Photoroom.png') }}" alt="Vedantolog AI" style="width: 100%; height: 100%; object-fit: contain;">
                     </div>
                     <div class="chat-title">Vedantolog AI</div>
                 </div>
@@ -592,7 +624,7 @@
             if (role === 'user') {
                 avatar.textContent = 'Вы';
             } else {
-                avatar.innerHTML = `<img src="{{ asset('vedantolog-icon-white-bg.png') }}" alt="AI" style="width: 100%; height: 100%; object-fit: contain;">`;
+                avatar.innerHTML = `<img src="{{ asset('vedantolog-dark-Photoroom.png') }}" alt="AI" style="width: 100%; height: 100%; object-fit: contain;">`;
             }
             
             const contentDiv = document.createElement('div');
@@ -622,7 +654,7 @@
             
             const avatar = document.createElement('div');
             avatar.className = 'message-avatar';
-            avatar.innerHTML = `<img src="{{ asset('vedantolog-icon-white-bg.png') }}" alt="AI" style="width: 100%; height: 100%; object-fit: contain;">`;
+            avatar.innerHTML = `<img src="{{ asset('vedantolog-dark-Photoroom.png') }}" alt="AI" style="width: 100%; height: 100%; object-fit: contain;">`;
             
             const contentDiv = document.createElement('div');
             contentDiv.className = 'message-content';
@@ -656,13 +688,25 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json'
                     },
                     body: JSON.stringify({
                         message: text,
                         parent_message_id: lastMessageId
                     })
                 });
+
+                // Проверяем что ответ валидный
+                if (!response.ok) {
+                    throw new Error(`Сервер вернул ошибку: ${response.status}`);
+                }
+                
+                // Проверяем что это JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('Сервер вернул неправильный формат ответа');
+                }
 
                 const data = await response.json();
                 hideTyping();
@@ -676,8 +720,18 @@
 
             } catch (err) {
                 hideTyping();
-                addMessage('Ошибка соединения: ' + err.message, 'error');
-                console.error(err);
+                let errorMsg = 'Ошибка соединения';
+                
+                if (err.message.includes('JSON')) {
+                    errorMsg = 'Ошибка формата ответа. Попробуйте еще раз.';
+                } else if (err.message.includes('Failed to fetch')) {
+                    errorMsg = 'Нет соединения с сервером';
+                } else {
+                    errorMsg = 'Ошибка: ' + err.message;
+                }
+                
+                addMessage(errorMsg, 'error');
+                console.error('Ошибка:', err);
             } finally {
                 input.disabled = false;
                 sendBtn.disabled = false;
