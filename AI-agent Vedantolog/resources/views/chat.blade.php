@@ -699,6 +699,15 @@
 
                 // Проверяем что ответ валидный
                 if (!response.ok) {
+                    // Если ошибка 419 (CSRF token expired) - автоматически обновляем страницу
+                    if (response.status === 419) {
+                        hideTyping();
+                        addMessage('Сессия истекла. Обновляю страницу...', 'error');
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1500);
+                        return;
+                    }
                     throw new Error(`Сервер вернул ошибку: ${response.status}`);
                 }
                 
